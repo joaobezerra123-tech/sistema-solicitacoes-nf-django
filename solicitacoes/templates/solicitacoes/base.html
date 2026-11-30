@@ -1,0 +1,31 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}Solicitações de Notas Fiscais{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% block corpo %}
+<div class="layout">
+  <aside class="menu">
+    <div class="marca">Solicitações NF</div>
+    <div class="usuario"><b>{{ user.get_full_name|default:user.username }}</b><span>{{ perfil_nome }}</span></div>
+    <nav aria-label="Menu principal">
+      {% for rotulo, nome, ativo in menu_itens %}
+        <a href="{% url nome %}" class="{% if ativo %}ativo{% endif %}">{{ rotulo }}</a>
+      {% endfor %}
+    </nav>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="sair" type="submit">Sair</button></form>
+  </aside>
+  <main class="conteudo">
+    {% for m in messages %}<div class="alerta {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,21 @@
+{% load formatos %}
+<section class="cartao" style="display:flex;flex-direction:column;gap:16px">
+  <div class="acoes" style="align-items:center"><h2>{{ s.protocolo }}</h2><span class="chip {{ s.classe_status }}">{{ s.get_status_display }}</span></div>
+  <div class="dados">
+    <div>Fornecedor<b>{{ s.fornecedor }}</b></div><div>Contrato SAP<b>{{ s.contrato.numero }}</b></div>
+    <div>Empresa / Parque<b>{{ s.empresa }} ({{ s.regional }})</b></div><div>Orçamento<b>{{ s.orcamento }}</b></div>
+    <div>Nota<b>{{ s.numero_nota }}</b></div><div>Valor<b>{{ s.valor_total|brl }}</b></div>
+    <div>Recebida em<b>{{ s.data_recebimento|date:"d/m/Y" }}</b></div><div>Solicitante<b>{{ s.solicitante.get_full_name|default:s.solicitante.username }}</b></div>
+    {% if s.prazo_analise %}<div>Prazo de análise (RN10)<b class="{% if s.esta_em_atraso %}atraso{% endif %}">{{ s.prazo_analise|date:"d/m/Y H:i" }} · {{ s.situacao }}</b></div>{% endif %}
+    {% if s.responsavel %}<div>Responsável<b>{{ s.responsavel.get_full_name|default:s.responsavel.username }}</b></div>{% endif %}
+  </div>
+  <div class="dados" style="grid-template-columns:1fr"><div>Escopo<b>{{ s.contrato.escopo }}</b></div>
+    {% if s.observacoes %}<div>Observações<b>{{ s.observacoes }}</b></div>{% endif %}</div>
+  {% with p=s.pendencia_aberta %}{% if p %}<div class="alerta warning"><b>Pendência:</b> {{ p.descricao }}</div>{% endif %}{% endwith %}
+  <div><span class="rotulo">Anexos</span>
+    <ul style="margin:6px 0 0;padding-left:18px;font-size:14px">{% for a in s.anexos.all %}<li><a href="{% url 'anexo' a.pk %}">{{ a.nome_arquivo }}</a> <span class="ajuda">({{ a.tamanho_bytes|filesizeformat }})</span></li>{% endfor %}</ul></div>
+  <div><span class="rotulo">Histórico de andamento</span>
+    <div class="linha-tempo" style="margin-top:10px">
+      {% for h in s.historico.all %}<div><i></i><span><b>{{ h.data_hora|date:"d/m/Y H:i" }}</b> · {{ h.autor.get_full_name|default:h.autor.username }} · {{ h.de }} → {{ h.para }}{% if h.comentario %}<br><span class="ajuda">{{ h.comentario }}</span>{% endif %}</span></div>{% endfor %}
+    </div></div>
+</section>

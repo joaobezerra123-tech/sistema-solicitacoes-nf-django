@@ -1,0 +1,30 @@
+{% extends "solicitacoes/base.html" %}
+{% block conteudo %}
+<div class="acoes" style="align-items:flex-end">
+  <div><h1>Olá, {{ user.first_name|default:user.username }}!</h1><p class="sub">Você entrou com o perfil <b>{{ perfil_nome }}</b>.</p></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    {% for rotulo, nome, ativo in menu_itens %}{% if nome != "inicio" %}
+      <a class="botao {% if nome != 'nova' and nome != 'fila' %}sec{% endif %}" href="{% url nome %}">{{ rotulo }}</a>
+    {% endif %}{% endfor %}
+  </div>
+</div>
+{% for s in pendentes %}
+  <div class="alerta warning"><b>{{ s.protocolo }} tem uma pendência para corrigir.</b> <a href="{% url 'consulta' %}?ver={{ s.pk }}">Corrigir agora</a></div>
+{% endfor %}
+<div class="metricas">
+  {% for rotulo, valor in metricas %}<div class="metrica"><span>{{ rotulo }}</span><b>{{ valor }}</b></div>{% endfor %}
+</div>
+{% if recentes %}
+<section class="cartao" style="display:flex;flex-direction:column;gap:12px">
+  <h2>Últimas solicitações</h2>
+  <div style="overflow-x:auto"><table>
+    <tr><th>Protocolo</th><th>Fornecedor</th><th>Nota</th><th>Status</th><th>Situação</th></tr>
+    {% for s in recentes %}
+    <tr><td><a href="{% url 'consulta' %}?ver={{ s.pk }}"><b>{{ s.protocolo }}</b></a></td><td>{{ s.fornecedor }}</td><td>{{ s.numero_nota }}</td>
+      <td><span class="chip {{ s.classe_status }}">{{ s.get_status_display }}</span></td>
+      <td>{% with sit=s.situacao %}<span class="{% if sit == 'Em atraso' %}atraso{% endif %}">{{ sit }}</span>{% endwith %}</td></tr>
+    {% endfor %}
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

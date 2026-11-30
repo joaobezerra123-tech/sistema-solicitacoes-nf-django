@@ -1,0 +1,18 @@
+{% extends "solicitacoes/base.html" %}
+{% block titulo %}Redefinir senha{% endblock %}
+{% block corpo %}
+<div class="login">
+  <section class="lado"><div class="marca">Solicitações NF</div><h1 style="font-size:36px">Redefinir senha</h1></section>
+  <section class="form">
+    <form method="post" class="cartao">
+      {% csrf_token %}
+      {% if enviado %}
+        <div class="alerta info" role="status">Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.</div>
+      {% endif %}
+      <div class="campo"><label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>{{ form.email }}</div>
+      <button class="botao" type="submit">Enviar link de redefinição</button>
+      <a href="{% url 'login' %}" style="text-align:center;font-size:14px">Voltar para o login</a>
+    </form>
+  </section>
+</div>
+{% endblock %}

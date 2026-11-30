@@ -1,0 +1,47 @@
+{% extends "solicitacoes/base.html" %}
+{% block conteudo %}
+<div><h1>Nova solicitação</h1><p class="sub">Preencha os dados da nota e anexe os documentos. Na próxima etapa você confere tudo antes de enviar.</p></div>
+<form method="post" enctype="multipart/form-data" class="cartao" style="display:flex;flex-direction:column;gap:22px" novalidate>
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="alerta error">{{ e }}</div>{% endfor %}
+  <h2>Dados do fornecedor e do contrato</h2>
+  <div class="grade2">
+    {% include "solicitacoes/_campo.html" with f=form.fornecedor %}
+    {% include "solicitacoes/_campo.html" with f=form.contrato %}
+    {% include "solicitacoes/_campo.html" with f=form.regional %}
+    {% include "solicitacoes/_campo.html" with f=form.empresa %}
+  </div>
+  {% include "solicitacoes/_campo.html" with f=form.escopo %}
+  <h2>Dados da nota fiscal</h2>
+  <div class="grade2">
+    {% include "solicitacoes/_campo.html" with f=form.numero_nota %}
+    {% include "solicitacoes/_campo.html" with f=form.valor_total %}
+    {% include "solicitacoes/_campo.html" with f=form.data_recebimento %}
+    {% include "solicitacoes/_campo.html" with f=form.orcamento %}
+  </div>
+  {% include "solicitacoes/_campo.html" with f=form.observacoes %}
+  <h2>Documentos</h2>
+  {% if anexos_guardados %}
+    <div class="alerta info">Já anexados: {% for a in anexos_guardados %}{{ a.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+      <button type="submit" name="remover_anexos" value="1" formnovalidate class="botao sec" style="height:32px;margin-left:8px">Remover todos</button></div>
+  {% endif %}
+  {% include "solicitacoes/_campo.html" with f=form.anexos %}
+  <div class="acoes">
+    <a class="botao sec" href="{% url 'inicio' %}">Cancelar</a>
+    <button class="botao" type="submit">Revisar antes de enviar</button>
+  </div>
+</form>
+<script>
+// Mostra só as empresas da regional escolhida
+(function(){
+  const mapa = { {% for e in empresas %}"{{ e.pk }}":"{{ e.regional_id }}"{% if not forloop.last %},{% endif %}{% endfor %} };
+  const reg = document.getElementById("{{ form.regional.id_for_label }}");
+  const emp = document.getElementById("{{ form.empresa.id_for_label }}");
+  if(!reg||!emp) return;
+  function filtra(){
+    for(const o of emp.options){ if(!o.value) continue; const ok = !reg.value || mapa[o.value]===reg.value; o.hidden=!ok; if(!ok&&o.selected) emp.value=""; }
+  }
+  reg.addEventListener("change", filtra); filtra();
+})();
+</script>
+{% endblock %}

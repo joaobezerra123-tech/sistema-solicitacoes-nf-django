@@ -1,0 +1,13 @@
+{% extends "solicitacoes/base.html" %}
+{% block conteudo %}
+<section class="cartao destaque" style="display:flex;flex-direction:column;gap:14px;max-width:640px">
+  <span class="chip st-concluida" style="align-self:flex-start">Solicitação registrada</span>
+  <h1>{{ s.protocolo }}</h1>
+  <p class="sub">A nota {{ s.numero_nota }} de {{ s.fornecedor }} entrou na fila do Responsável pelo lançamento.
+    Prazo de análise: <b>{{ s.prazo_analise|date:"d/m/Y H:i" }}</b> (2 dias úteis, RN10).</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <a class="botao" href="{% url 'consulta' %}?ver={{ s.pk }}">Acompanhar solicitação</a>
+    <a class="botao sec" href="{% url 'nova' %}">Registrar outra</a>
+  </div>
+</section>
+{% endblock %}

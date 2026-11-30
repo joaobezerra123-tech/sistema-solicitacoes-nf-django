@@ -1,0 +1,9 @@
+{% extends "solicitacoes/base.html" %}
+{% block conteudo %}
+<section class="cartao" style="display:flex;flex-direction:column;gap:12px;max-width:640px">
+  <span class="chip st-analise" style="align-self:flex-start">{{ release }}</span>
+  <h1>{{ titulo }}</h1>
+  <p class="sub">Esta função ({{ estoria }}) está planejada para a {{ release }} do backlog e não faz parte deste protótipo.
+    Por enquanto, o gestor acompanha tudo em <a href="{% url 'consulta' %}">Consultar solicitações</a>.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "solicitacoes/base.html" %}
+{% load formatos %}
+{% block conteudo %}
+<div><h1>Conferência dos dados</h1><p class="sub">Confira antes de enviar. Depois do envio, a solicitação entra na fila do Responsável pelo lançamento.</p></div>
+<section class="cartao" style="display:flex;flex-direction:column;gap:18px">
+  <div class="dados">
+    <div>Fornecedor<b>{{ d.fornecedor }}</b></div>
+    <div>Contrato SAP<b>{{ d.contrato }}</b></div>
+    <div>Regional<b>{{ d.regional }}</b></div>
+    <div>Empresa / Parque<b>{{ d.empresa }}</b></div>
+    <div>Número da nota<b>{{ d.numero_nota }}</b></div>
+    <div>Valor total<b>{{ d.valor_total|brl }}</b></div>
+    <div>Data de recebimento<b>{{ d.data_recebimento|date:"d/m/Y" }}</b></div>
+    <div>Orçamento<b>{{ d.orcamento }}</b></div>
+  </div>
+  <div class="dados" style="grid-template-columns:1fr"><div>Escopo<b>{{ d.escopo }}</b></div>
+    {% if d.observacoes %}<div>Observações<b>{{ d.observacoes }}</b></div>{% endif %}
+    <div>Anexos<b>{{ anexos|join:", " }}</b></div></div>
+  <form method="post" class="acoes">
+    {% csrf_token %}
+    <a class="botao sec" href="{% url 'nova' %}?editar=1">Voltar e editar</a>
+    <button class="botao" type="submit">Confirmar e enviar</button>
+  </form>
+</section>
+{% endblock %}

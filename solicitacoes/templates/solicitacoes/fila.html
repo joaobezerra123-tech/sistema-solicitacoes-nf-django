@@ -1,0 +1,47 @@
+{% extends "solicitacoes/base.html" %}
+{% load formatos %}
+{% block conteudo %}
+<div><h1>Fila de análise</h1><p class="sub">Solicitações aguardando você, das mais urgentes para as menos urgentes. Prazo: 2 dias úteis a partir da entrada na fila (RN10).</p></div>
+<div class="metricas">{% for rotulo, valor in metricas %}<div class="metrica"><span>{{ rotulo }}</span><b>{{ valor }}</b></div>{% endfor %}</div>
+{% if lista %}
+<div class="tabela"><table>
+  <tr><th>Protocolo</th><th>Fornecedor</th><th>Nota</th><th>Valor</th><th>Entrou na fila</th><th>Prazo</th><th>Status</th><th>Situação</th></tr>
+  {% for x in lista %}
+  <tr class="{% if s and s.pk == x.pk %}sel{% endif %}">
+    <td><a href="?ver={{ x.pk }}"><b>{{ x.protocolo }}</b></a></td><td>{{ x.fornecedor }}</td><td>{{ x.numero_nota }}</td><td>{{ x.valor_total|brl }}</td>
+    <td>{{ x.entrada_fila|date:"d/m/Y H:i" }}</td><td>{{ x.prazo_analise|date:"d/m/Y H:i" }}</td>
+    <td><span class="chip {{ x.classe_status }}">{{ x.get_status_display }}</span></td>
+    <td>{% with sit=x.situacao %}<span class="{% if sit == 'Em atraso' %}atraso{% endif %}">{{ sit }}</span>{% endwith %}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<div class="alerta success">Fila vazia: nenhuma solicitação aguardando análise.</div>
+{% endif %}
+{% if s %}
+<div class="duas-colunas">
+  {% include "solicitacoes/_detalhes.html" %}
+  <div class="cartao destaque" style="display:flex;flex-direction:column;gap:14px">
+    <h2>Analisar {{ s.protocolo }}</h2>
+    {% if s.status == "AGUARDANDO" %}
+      <p class="sub">Inicie a análise para registrar que você está com esta solicitação.</p>
+      <form method="post" action="{% url 'iniciar_analise' s.pk %}">{% csrf_token %}<button class="botao" type="submit">Iniciar análise</button></form>
+    {% else %}
+      <form method="post" action="{% url 'analisar' s.pk %}" style="display:flex;flex-direction:column;gap:14px">
+        {% csrf_token %}
+        {% include "solicitacoes/_campo.html" with f=analise.decisao %}
+        {% include "solicitacoes/_campo.html" with f=analise.comentario %}
+        <button class="botao" type="submit">Registrar resultado</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% if pendentes %}
+<section class="cartao" style="display:flex;flex-direction:column;gap:10px">
+  <h2>Aguardando correção do solicitante</h2>
+  <p class="sub">Fora da fila até o solicitante reenviar; o prazo recomeça no reenvio.</p>
+  <ul style="margin:0;padding-left:18px">{% for x in pendentes %}<li><a href="{% url 'consulta' %}?ver={{ x.pk }}">{{ x.protocolo }}</a> · {{ x.fornecedor }} · {{ x.numero_nota }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "solicitacoes/base.html" %}
+{% load formatos %}
+{% block conteudo %}
+<div><h1>Consultar solicitações</h1><p class="sub">Filtre por fornecedor, status, número da nota ou protocolo e clique em uma linha para ver os detalhes.</p></div>
+<form method="get" class="cartao filtros">
+  <div class="campo"><label for="{{ filtro.fornecedor.id_for_label }}">Fornecedor</label>{{ filtro.fornecedor }}</div>
+  <div class="campo"><label for="{{ filtro.status.id_for_label }}">Status</label>{{ filtro.status }}</div>
+  <div class="campo"><label for="{{ filtro.busca.id_for_label }}">{{ filtro.busca.label }}</label>{{ filtro.busca }}</div>
+  <button class="botao" type="submit">Filtrar</button>
+  <a class="botao sec" href="{% url 'consulta' %}">Limpar</a>
+</form>
+<div class="metricas">{% for rotulo, valor in metricas %}<div class="metrica"><span>{{ rotulo }}</span><b>{{ valor }}</b></div>{% endfor %}</div>
+{% if lista %}
+<div class="tabela"><table>
+  <tr><th>Protocolo</th><th>Fornecedor</th><th>Nota</th><th>Valor</th><th>Abertura</th><th>Status</th><th>Situação</th></tr>
+  {% for x in lista %}
+  <tr class="{% if s and s.pk == x.pk %}sel{% endif %}">
+    <td><a href="?{% if querystring %}{{ querystring }}&{% endif %}ver={{ x.pk }}"><b>{{ x.protocolo }}</b></a></td>
+    <td>{{ x.fornecedor }}</td><td>{{ x.numero_nota }}</td><td>{{ x.valor_total|brl }}</td><td>{{ x.data_abertura|date:"d/m/Y" }}</td>
+    <td><span class="chip {{ x.classe_status }}">{{ x.get_status_display }}</span></td>
+    <td>{% with sit=x.situacao %}<span class="{% if sit == 'Em atraso' %}atraso{% endif %}">{{ sit }}</span>{% endwith %}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}
+<div class="alerta info">Nenhuma solicitação encontrada com esses filtros.</div>
+{% endif %}
+{% if s %}
+<div class="duas-colunas">
+  {% include "solicitacoes/_detalhes.html" %}
+  {% if correcao %}
+  <form method="post" action="{% url 'corrigir' s.pk %}" enctype="multipart/form-data" class="cartao destaque" style="display:flex;flex-direction:column;gap:14px">
+    {% csrf_token %}
+    <h2>Corrigir pendência</h2>
+    {% include "solicitacoes/_campo.html" with f=correcao.comentario %}
+    {% include "solicitacoes/_campo.html" with f=correcao.anexos %}
+    <button class="botao" type="submit">Reenviar para análise</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
